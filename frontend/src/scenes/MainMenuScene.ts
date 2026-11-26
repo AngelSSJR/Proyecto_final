@@ -7,7 +7,7 @@ export class MainMenuScene extends Phaser.Scene {
   }
 
   create(): void {
-    this.cameras.main.setBackgroundColor('#101827');
+    this.cameras.main.setBackgroundColor('#111827');
 
     this.add.text(640, 250, 'BATTLE WORLDS', {
       fontSize: '64px',

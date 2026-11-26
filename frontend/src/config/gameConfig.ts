@@ -8,8 +8,8 @@ export const gameConfig: Phaser.Types.Core.GameConfig = {
   width: 1280,
   height: 720,
 
-  parent: 'app',
-  backgroundColor: '#101827',
+  parent: 'game-container',
+  backgroundColor: '#111827',
 
   scale: {
     mode: Phaser.Scale.FIT,
