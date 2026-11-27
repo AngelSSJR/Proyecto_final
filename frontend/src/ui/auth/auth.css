@@ -1,0 +1,355 @@
+/* ==========================================================================
+   BATTLE WORLDS — Pantalla de autenticación
+   Identidad visual: coincidente con la bienvenida (arena cibernética)
+   Paleta exclusiva: #111827 · #374151 · #DC2626 · #F59E0B
+   Todo dibujado con CSS (sin imágenes externas).
+   ========================================================================== */
+
+.auth {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-bg);
+  color: var(--color-highlight);
+  font-family: ui-monospace, "Cascadia Mono", "Segoe UI Mono", monospace;
+  pointer-events: auto;
+  overflow: hidden;
+}
+
+/* Resplandor ambiental tras la tarjeta */
+.auth__overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 25% 25%, rgba(220, 38, 38, 0.18), rgba(17, 24, 39, 0) 45%),
+    radial-gradient(circle at 75% 75%, rgba(245, 158, 11, 0.18), rgba(17, 24, 39, 0) 45%);
+}
+
+/* Bordes tecnológicos de la tarjeta */
+.auth__card {
+  position: relative;
+  z-index: 5;
+  width: min(420px, 92%);
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: clamp(24px, 6vh, 40px);
+  border: 4px solid var(--color-surface);
+  background: var(--color-bg);
+  box-shadow:
+    12px 12px 0 var(--color-accent),
+    inset 0 0 0 1px rgba(245, 158, 11, 0.2);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(12px, 3vh, 20px);
+}
+
+.auth__card::before {
+  content: "";
+  position: absolute;
+  top: -4px;
+  left: -4px;
+  right: -4px;
+  bottom: -4px;
+  z-index: -1;
+  border: 4px solid var(--color-surface);
+  pointer-events: none;
+}
+
+.auth__card::after {
+  content: "";
+  position: absolute;
+  top: -8px;
+  left: -8px;
+  right: -8px;
+  bottom: -8px;
+  z-index: -1;
+  border: 1px solid var(--color-highlight);
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+/* Cierre de la pantalla */
+.auth__close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 6;
+  appearance: none;
+  width: 32px;
+  height: 32px;
+  border: 2px solid var(--color-surface);
+  background: var(--color-bg);
+  color: var(--color-highlight);
+  font: inherit;
+  font-size: 1.5rem;
+  font-weight: 900;
+  line-height: 1;
+  text-align: center;
+  cursor: pointer;
+  box-shadow: 4px 4px 0 var(--color-accent);
+}
+
+.auth__close:hover {
+  background: var(--color-surface);
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 var(--color-accent);
+}
+
+.auth__close:active {
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0 var(--color-accent);
+}
+
+/* Tabs para alternar login / registro */
+.auth__tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: clamp(4px, 1vh, 8px);
+}
+
+.auth__tab {
+  appearance: none;
+  cursor: pointer;
+  flex: 1;
+  padding: clamp(8px, 2vh, 12px);
+  border: 3px solid var(--color-surface);
+  border-bottom: 0;
+  background: var(--color-bg);
+  color: rgba(245, 158, 11, 0.55);
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  text-align: center;
+  box-shadow: 5px 5px 0 var(--color-accent);
+}
+
+.auth__tab--active {
+  border-bottom: 3px solid var(--color-bg);
+  color: var(--color-highlight);
+  box-shadow: 5px 5px 0 var(--color-accent),
+    inset 0 0 0 2px rgba(245, 158, 11, 0.4);
+  z-index: 2;
+}
+
+.auth__tab:hover:not(.auth__tab--active) {
+  background: var(--color-surface);
+  color: var(--color-highlight);
+}
+
+/* Formularios */
+.auth__form {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(10px, 2.5vh, 16px);
+  animation: auth-fade-in 0.35s ease-out;
+}
+
+.auth__form--hidden {
+  display: none;
+}
+
+.auth__field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.auth__label {
+  margin: 0;
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(245, 158, 11, 0.8);
+}
+
+.auth__input {
+  appearance: none;
+  width: 100%;
+  padding: clamp(10px, 2.2vh, 14px);
+  border: 3px solid var(--color-surface);
+  background: rgba(17, 24, 39, 0.6);
+  color: var(--color-highlight);
+  font: inherit;
+  font-size: 0.85rem;
+  box-shadow: inset 3px 3px 0 rgba(17, 24, 39, 0.35);
+}
+
+.auth__input::placeholder {
+  color: rgba(55, 65, 81, 0.65);
+}
+
+.auth__input:focus {
+  outline: none;
+  border-color: var(--color-highlight);
+  box-shadow: inset 3px 3px 0 rgba(17, 24, 39, 0.35),
+    0 0 0 2px var(--color-highlight);
+}
+
+.auth__input:invalid:not(:placeholder-shown) {
+  border-color: var(--color-accent);
+}
+
+.auth__error {
+  margin: 0;
+  font: inherit;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--color-accent);
+  min-height: 1.25em;
+}
+
+/* Botón de acción */
+.auth__submit {
+  appearance: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: clamp(4px, 1vh, 8px);
+  padding: clamp(10px, 1.8vh, 14px);
+  border: 4px solid var(--color-highlight);
+  border-radius: 0;
+  background: var(--color-bg);
+  color: var(--color-highlight);
+  font: inherit;
+  font-size: clamp(0.75rem, 2.2vw, 1rem);
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  line-height: 1.25;
+  box-shadow: 8px 8px 0 var(--color-accent);
+  transition: transform 0.15s ease, box-shadow 0.15s ease,
+    background-color 0.15s ease, color 0.15s ease;
+}
+
+.auth__submit:hover {
+  background: var(--color-surface);
+  transform: translate(-3px, -3px);
+  box-shadow: 11px 11px 0 var(--color-accent),
+    inset 0 0 0 2px rgba(245, 158, 11, 0.5);
+}
+
+.auth__submit:active {
+  transform: translate(5px, 5px);
+  box-shadow: 2px 2px 0 var(--color-accent),
+    inset 0 0 0 2px rgba(245, 158, 11, 0.5);
+}
+
+.auth__submit:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 4px;
+}
+
+/* Cambiar entre formularios */
+.auth__switch {
+  margin: 0;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-align: center;
+  color: rgba(245, 158, 11, 0.75);
+}
+
+.auth__switch-link {
+  appearance: none;
+  cursor: pointer;
+  border: 0;
+  background: transparent;
+  color: var(--color-highlight);
+  font: inherit;
+  font-weight: 800;
+  text-decoration: underline;
+  text-decoration-color: var(--color-accent);
+  padding: 0;
+}
+
+.auth__switch-link:hover {
+  color: var(--color-accent);
+  text-decoration-color: var(--color-highlight);
+}
+
+/* Texto solo para lectores de pantalla */
+.auth__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Animaciones */
+@keyframes auth-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Responsive */
+@media (max-width: 520px) {
+  .auth__card {
+    width: min(320px, 88%);
+    padding: clamp(16px, 4vh, 24px);
+  }
+
+  .auth__tab {
+    font-size: 0.62rem;
+    padding: clamp(6px, 1.6vh, 10px);
+  }
+
+  .auth__close {
+    top: 10px;
+    right: 10px;
+    width: 28px;
+    height: 28px;
+    font-size: 1.25rem;
+  }
+}
+
+@media (max-height: 640px) {
+  .auth__card {
+    max-height: 85vh;
+    padding-block: clamp(14px, 3vh, 24px);
+  }
+
+  .auth__form {
+    gap: clamp(8px, 2vh, 12px);
+  }
+
+  .auth__submit {
+    margin-top: clamp(2px, 1vh, 6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth__form {
+    animation: none;
+  }
+
+  .auth__submit {
+    transition: none;
+  }
+
+  .auth__submit:hover {
+    transform: none;
+  }
+}
