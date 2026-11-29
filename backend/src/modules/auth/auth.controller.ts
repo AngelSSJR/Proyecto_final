@@ -6,6 +6,7 @@ import {
 } from "./auth.schemas.js";
 
 import {
+  DuplicateUserError,
   loginUser,
   registerUser,
 } from "./auth.service.js";
@@ -31,15 +32,12 @@ export async function registerController(
       message: "Usuario registrado correctamente",
       ...result,
     });
-  } catch (error) {
-    if (error instanceof Error) {
-      if (
-        error.message === "El correo electrónico ya está registrado" ||
-        error.message === "El nombre de usuario ya está en uso"
-      ) {
-        res.status(409).json({ message: error.message });
-        return;
-      }
+    } catch (error) {
+    if (error instanceof DuplicateUserError) {
+      res.status(409).json({
+        message: error.message,
+      });
+      return;
     }
 
     console.error("Error en el registro:", error);

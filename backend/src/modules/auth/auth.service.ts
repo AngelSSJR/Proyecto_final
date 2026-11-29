@@ -1,6 +1,7 @@
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 
+import { Prisma } from "../../../generated/prisma/client.js";
 import { prisma } from "../../config/database.js";
 import { env } from "../../config/env.js";
 
@@ -10,6 +11,42 @@ import type {
 } from "./auth.schemas.js";
 
 const SALT_ROUNDS = 12;
+
+export class DuplicateUserError extends Error {
+  constructor(field: "email" | "username") {
+    super(
+      field === "email"
+        ? "El correo electrónico ya está registrado"
+        : "El nombre de usuario ya está en uso"
+    );
+
+    this.name = "DuplicateUserError";
+  }
+}
+
+function handleDuplicateUserError(error: unknown): never {
+  if (
+    error instanceof Prisma.PrismaClientKnownRequestError &&
+    error.code === "P2002"
+  ) {
+    const target = error.meta?.target;
+
+    if (
+      Array.isArray(target) &&
+      target.some((field) =>
+        ["email", "username"].includes(String(field))
+      )
+    ) {
+      const field = target.some((value) => String(value).includes("email"))
+        ? "email"
+        : "username";
+
+      throw new DuplicateUserError(field);
+    }
+  }
+
+  throw error;
+}
 
 function generateToken(userId: number): string {
   return jwt.sign(
@@ -33,19 +70,17 @@ export async function registerUser(data: RegisterInput) {
     },
   });
 
-  if (existingUser) {
-    throw new Error(
-      existingUser.email === data.email
-        ? "El correo electrónico ya está registrado"
-        : "El nombre de usuario ya está en uso"
-    );
-  }
-
+if (existingUser) {
+  throw new DuplicateUserError(
+    existingUser.email === data.email ? "email" : "username"
+  );
+}
   const passwordHash = await bcrypt.hash(
     data.password,
     SALT_ROUNDS
   );
 
+  try {
   const user = await prisma.user.create({
     data: {
       username: data.username,
@@ -65,6 +100,11 @@ export async function registerUser(data: RegisterInput) {
     user,
     token: generateToken(user.id),
   };
+
+} catch (error) {
+  handleDuplicateUserError(error);
+}
+
 }
 
 export async function loginUser(data: LoginInput) {
