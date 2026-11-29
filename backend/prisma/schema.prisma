@@ -189,6 +189,7 @@ model MatchResult {
   stageId         Int
   characterId     Int
   outcome         MatchOutcome
+  difficulty      Difficulty   @default(NORMAL)
   durationSeconds Int
   coinsEarned     Int          @default(0)
   playedAt        DateTime     @default(now())
