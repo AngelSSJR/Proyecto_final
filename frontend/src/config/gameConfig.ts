@@ -1,6 +1,7 @@
 
 import Phaser from 'phaser';
 import { MainMenuScene } from '../scenes/MainMenuScene';
+import { CombatScene } from '../scenes/CombatScene';
 
 export const gameConfig: Phaser.Types.Core.GameConfig = {
   type: Phaser.AUTO,
@@ -16,5 +17,5 @@ export const gameConfig: Phaser.Types.Core.GameConfig = {
     autoCenter: Phaser.Scale.CENTER_BOTH
   },
 
-  scene: [MainMenuScene]
+  scene: [MainMenuScene, CombatScene]
 };
