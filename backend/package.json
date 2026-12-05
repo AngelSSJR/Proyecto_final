@@ -4,6 +4,11 @@
   "description": "",
   "main": "index.js",
   "scripts": {
+    "prisma:generate": "node scripts/prisma-generate.mjs",
+    "predev": "npm run prisma:generate",
+    "prebuild": "npm run prisma:generate",
+    "pretest": "npm run prisma:generate",
+    "pretypecheck": "npm run prisma:generate",
     "test": "vitest run",
     "dev": "tsx watch src/server.ts",
     "build": "tsc",

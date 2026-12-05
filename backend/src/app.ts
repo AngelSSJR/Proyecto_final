@@ -11,6 +11,7 @@ import { requestId } from "./middlewares/requestId.js";
 import { requestLogger } from "./middlewares/requestLogger.js";
 import { authenticateToken } from "./middlewares/auth.middleware.js";
 import authRoutes from "./modules/auth/auth.routes.js";
+import profileRoutes from "./modules/profile/profile.routes.js";
 
 const app = express();
 
@@ -41,6 +42,9 @@ app.get("/api/health", (_req, res) => {
 
 // Rutas de autenticación
 app.use("/api/auth", authRoutes);
+
+// Rutas de perfil
+app.use("/api/profile", profileRoutes);
 
 // Ruta privada
 app.get("/api/auth/me", authenticateToken, (req, res) => {

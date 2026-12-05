@@ -55,6 +55,10 @@ describe("registerUser", () => {
 
     const passwordHash = createCall!.data.passwordHash;
 
+    expect(createCall!.data.settings).toEqual({
+      create: {},
+    });
+
     expect(passwordHash).not.toBe(registerData.password);
 
     expect(
