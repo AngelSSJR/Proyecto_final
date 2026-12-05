@@ -2,6 +2,7 @@ import type { RequestHandler } from "express";
 import jwt from "jsonwebtoken";
 
 import { env } from "../config/env.js";
+import { UnauthorizedError } from "../errors/AppError.js";
 
 declare global {
   namespace Express {
@@ -13,40 +14,51 @@ declare global {
   }
 }
 
+function isValidUserId(value: unknown): value is number {
+  return (
+    typeof value === "number" &&
+    Number.isInteger(value) &&
+    value > 0
+  );
+}
+
 export const authenticateToken: RequestHandler = (
   req,
-  res,
+  _res,
   next
 ) => {
   const authHeader = req.headers.authorization;
 
   if (!authHeader || !authHeader.startsWith("Bearer ")) {
-    res.status(401).json({
-      message: "Token de autenticación requerido",
-    });
+    next(
+      new UnauthorizedError(
+        "Token de autenticación requerido",
+        "AUTH_TOKEN_REQUIRED"
+      )
+    );
     return;
   }
 
-  const token = authHeader.split(" ")[1];
+  const token = authHeader.slice("Bearer ".length).trim();
 
   if (!token) {
-    res.status(401).json({
-      message: "Token inválido",
-    });
+    next(new UnauthorizedError("Token inválido"));
     return;
   }
 
   try {
-    const decoded = jwt.verify(token, env.JWT_SECRET);
+    const decoded = jwt.verify(token, env.JWT_SECRET, {
+      algorithms: ["HS256"],
+      issuer: env.JWT_ISSUER,
+      audience: env.JWT_AUDIENCE,
+    });
 
     if (
       typeof decoded === "string" ||
-      typeof decoded.userId !== "number" ||
-      !Number.isInteger(decoded.userId)
+      typeof decoded.exp !== "number" ||
+      !isValidUserId(decoded.userId)
     ) {
-      res.status(401).json({
-        message: "Token inválido",
-      });
+      next(new UnauthorizedError("Token inválido"));
       return;
     }
 
@@ -56,8 +68,8 @@ export const authenticateToken: RequestHandler = (
 
     next();
   } catch {
-    res.status(401).json({
-      message: "Token inválido o expirado",
-    });
+    next(
+      new UnauthorizedError("Token inválido o expirado")
+    );
   }
 };

@@ -39,7 +39,13 @@ describe("GET /api/auth/me", () => {
   it("debe permitir el acceso con un token válido", async () => {
     const token = jwt.sign(
       { userId: 42 },
-      env.JWT_SECRET
+      env.JWT_SECRET,
+      {
+        algorithm: "HS256",
+        expiresIn: "1h",
+        issuer: env.JWT_ISSUER,
+        audience: env.JWT_AUDIENCE,
+      }
     );
 
     const response = await request(app)

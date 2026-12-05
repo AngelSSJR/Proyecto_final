@@ -5,17 +5,10 @@ vi.mock("../src/config/database.js", () => ({
   prisma: {},
 }));
 
-vi.mock("../src/modules/auth/auth.service.js", () => {
-  class DuplicateUserError extends Error {
-    constructor(field: "email" | "username") {
-      super(
-        field === "email"
-          ? "El correo electrónico ya está registrado"
-          : "El nombre de usuario ya está en uso"
-      );
-      this.name = "DuplicateUserError";
-    }
-  }
+vi.mock("../src/modules/auth/auth.service.js", async () => {
+  const { DuplicateUserError } = await import(
+    "../src/errors/AppError.js"
+  );
 
   return {
     DuplicateUserError,
@@ -25,6 +18,7 @@ vi.mock("../src/modules/auth/auth.service.js", () => {
 });
 
 import app from "../src/app.js";
+import { InvalidCredentialsError } from "../src/errors/AppError.js";
 import {
   DuplicateUserError,
   loginUser,
@@ -147,7 +141,7 @@ describe("POST /api/auth/login", () => {
 
   it("debe rechazar credenciales incorrectas", async () => {
     mockedLoginUser.mockRejectedValue(
-      new Error("Credenciales incorrectas")
+      new InvalidCredentialsError()
     );
 
     const response = await request(app)

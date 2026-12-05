@@ -14,8 +14,8 @@ export const registerSchema = z.object({
   email: z
     .string()
     .trim()
-    .email("El correo electrónico no es válido")
-    .toLowerCase(),
+    .toLowerCase()
+    .pipe(z.email("El correo electrónico no es válido")),
 
   password: z
     .string()
@@ -30,8 +30,8 @@ export const loginSchema = z.object({
   email: z
     .string()
     .trim()
-    .email("El correo electrónico no es válido")
-    .toLowerCase(),
+    .toLowerCase()
+    .pipe(z.email("El correo electrónico no es válido")),
 
   password: z.string().min(1, "La contraseña es obligatoria"),
 });

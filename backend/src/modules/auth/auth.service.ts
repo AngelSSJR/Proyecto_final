@@ -4,25 +4,19 @@ import jwt from "jsonwebtoken";
 import { Prisma } from "../../../generated/prisma/client.js";
 import { prisma } from "../../config/database.js";
 import { env } from "../../config/env.js";
+import {
+  DuplicateUserError,
+  InvalidCredentialsError,
+} from "../../errors/AppError.js";
 
 import type {
   LoginInput,
   RegisterInput,
 } from "./auth.schemas.js";
 
+export { DuplicateUserError };
+
 const SALT_ROUNDS = 12;
-
-export class DuplicateUserError extends Error {
-  constructor(field: "email" | "username") {
-    super(
-      field === "email"
-        ? "El correo electrónico ya está registrado"
-        : "El nombre de usuario ya está en uso"
-    );
-
-    this.name = "DuplicateUserError";
-  }
-}
 
 function handleDuplicateUserError(error: unknown): never {
   if (
@@ -52,7 +46,12 @@ function generateToken(userId: number): string {
   return jwt.sign(
     { userId },
     env.JWT_SECRET,
-    { expiresIn: env.JWT_EXPIRES_IN }
+    {
+      algorithm: "HS256",
+      expiresIn: env.JWT_EXPIRES_IN,
+      issuer: env.JWT_ISSUER,
+      audience: env.JWT_AUDIENCE,
+    }
   );
 }
 
@@ -70,41 +69,40 @@ export async function registerUser(data: RegisterInput) {
     },
   });
 
-if (existingUser) {
-  throw new DuplicateUserError(
-    existingUser.email === data.email ? "email" : "username"
-  );
-}
+  if (existingUser) {
+    throw new DuplicateUserError(
+      existingUser.email === data.email ? "email" : "username"
+    );
+  }
+
   const passwordHash = await bcrypt.hash(
     data.password,
     SALT_ROUNDS
   );
 
   try {
-  const user = await prisma.user.create({
-    data: {
-      username: data.username,
-      email: data.email,
-      passwordHash,
-    },
-    select: {
-      id: true,
-      username: true,
-      email: true,
-      coins: true,
-      createdAt: true,
-    },
-  });
+    const user = await prisma.user.create({
+      data: {
+        username: data.username,
+        email: data.email,
+        passwordHash,
+      },
+      select: {
+        id: true,
+        username: true,
+        email: true,
+        coins: true,
+        createdAt: true,
+      },
+    });
 
-  return {
-    user,
-    token: generateToken(user.id),
-  };
-
-} catch (error) {
-  handleDuplicateUserError(error);
-}
-
+    return {
+      user,
+      token: generateToken(user.id),
+    };
+  } catch (error) {
+    handleDuplicateUserError(error);
+  }
 }
 
 export async function loginUser(data: LoginInput) {
@@ -115,7 +113,7 @@ export async function loginUser(data: LoginInput) {
   });
 
   if (!user) {
-    throw new Error("Credenciales incorrectas");
+    throw new InvalidCredentialsError();
   }
 
   const passwordMatches = await bcrypt.compare(
@@ -124,7 +122,7 @@ export async function loginUser(data: LoginInput) {
   );
 
   if (!passwordMatches) {
-    throw new Error("Credenciales incorrectas");
+    throw new InvalidCredentialsError();
   }
 
   return {
