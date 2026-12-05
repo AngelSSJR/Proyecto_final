@@ -1,0 +1,58 @@
+:root {
+  /* Identidad y superficies */
+  --bw-color-bg: #111827;
+  --bw-color-surface: #374151;
+  --bw-color-accent: #dc2626;
+  --bw-color-highlight: #f59e0b;
+  --bw-color-bg-raised: #1b2432;
+  --bw-color-surface-raised: #414d5f;
+  --bw-color-surface-muted: #263141;
+  --bw-color-border: rgb(148 163 184 / 24%);
+  --bw-color-divider: rgb(226 232 240 / 14%);
+  --bw-color-text: #f3f4f6;
+  --bw-color-text-muted: #c0c6d0;
+  --bw-color-text-subtle: #9ca3af;
+  --bw-color-success: #4ade80;
+  --bw-color-warning: #fbbf24;
+  --bw-color-danger: #f87171;
+  --bw-color-focus: #fcd34d;
+
+  /* Tipografía */
+  --bw-font-sans: system-ui, "Segoe UI", Roboto, sans-serif;
+  --bw-font-display: Georgia, "Times New Roman", serif;
+  --bw-font-mono: ui-monospace, "Cascadia Mono", monospace;
+  --bw-text-xs: 0.75rem;
+  --bw-text-sm: 0.875rem;
+  --bw-text-md: 1rem;
+  --bw-text-lg: 1.25rem;
+  --bw-text-xl: 1.5rem;
+  --bw-leading-body: 1.55;
+  --bw-leading-heading: 1.15;
+
+  /* Espaciado */
+  --bw-space-1: 0.25rem;
+  --bw-space-2: 0.5rem;
+  --bw-space-3: 0.75rem;
+  --bw-space-4: 1rem;
+  --bw-space-5: 1.5rem;
+  --bw-space-6: 2rem;
+  --bw-space-7: 3rem;
+
+  /* Forma, profundidad y movimiento */
+  --bw-radius-sm: 2px;
+  --bw-radius-md: 6px;
+  --bw-radius-lg: 10px;
+  --bw-radius-pill: 999px;
+  --bw-shadow-panel: 0 16px 40px rgb(0 0 0 / 26%);
+  --bw-shadow-raised: 0 8px 24px rgb(0 0 0 / 30%);
+  --bw-shadow-focus: 0 0 0 3px rgb(252 211 77 / 35%);
+  --bw-duration-fast: 120ms;
+  --bw-duration-normal: 180ms;
+  --bw-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+
+  /* Capas para las interfaces HTML sobre Phaser */
+  --bw-layer-game-ui: 1;
+  --bw-layer-floating: 20;
+  --bw-layer-modal: 100;
+  --bw-layer-toast: 200;
+}

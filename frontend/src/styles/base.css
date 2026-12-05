@@ -1,9 +1,13 @@
+@import "./design-tokens.css";
+@import "../ui/components/components.css";
+
 :root {
-  --color-bg: #111827;
-  --color-surface: #374151;
-  --color-accent: #dc2626;
-  --color-highlight: #f59e0b;
-  --font-sans: system-ui, "Segoe UI", Roboto, sans-serif;
+  /* Aliases legacy: pantallas existentes conservan sus estilos actuales. */
+  --color-bg: var(--bw-color-bg);
+  --color-surface: var(--bw-color-surface);
+  --color-accent: var(--bw-color-accent);
+  --color-highlight: var(--bw-color-highlight);
+  --font-sans: var(--bw-font-sans);
 
   color-scheme: dark;
   font-family: var(--font-sans);
